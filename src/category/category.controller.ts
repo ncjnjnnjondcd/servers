@@ -1,4 +1,7 @@
 import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { type AuthUser, CurrentUser } from '../auth/decorators/current-user.decorator.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { Role } from '../auth/roles.enum.js';
 import { CategoryService } from './category.service.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 
@@ -6,23 +9,33 @@ import { CreateCategoryDto } from './dto/create-category.dto.js';
 export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 
+  @Post('global')
+  @Roles(Role.ADMIN)
+  createGlobal(@Body() createCategoryDto: CreateCategoryDto) {
+    return this.categoryService.createGlobal(createCategoryDto);
+  }
+
   @Post()
-  create(@Body() createCategoryDto: CreateCategoryDto) {
-    return this.categoryService.create(createCategoryDto);
+  @Roles(Role.USER, Role.ADMIN)
+  create(@Body() createCategoryDto: CreateCategoryDto, @CurrentUser() currentUser: AuthUser) {
+    return this.categoryService.createPersonal(createCategoryDto, currentUser.userId);
   }
 
   @Get()
-  findAll() {
-    return this.categoryService.findAll();
+  @Roles(Role.USER, Role.AUDITOR, Role.ADMIN)
+  findAll(@CurrentUser() currentUser: AuthUser) {
+    return this.categoryService.findAll(currentUser);
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.categoryService.findOne(id);
+  @Roles(Role.USER, Role.AUDITOR, Role.ADMIN)
+  findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() currentUser: AuthUser) {
+    return this.categoryService.findOne(id, currentUser);
   }
 
   @Delete(':id')
-  remove(@Param('id', ParseUUIDPipe) id: string) {
-    return this.categoryService.remove(id);
+  @Roles(Role.USER, Role.ADMIN)
+  remove(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() currentUser: AuthUser) {
+    return this.categoryService.remove(id, currentUser);
   }
 }
