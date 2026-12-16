@@ -1,0 +1,34 @@
+info:
+  name: Create Currency
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: '{{baseUrl}}/currency'
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "code": "UAH",
+        "rate": 1
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("Status code is 201", function() {
+          expect(res.status).to.equal(201);
+        });
+        if (res.body && res.body.id) {
+          bru.setEnvVar("currencyId", res.body.id);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true

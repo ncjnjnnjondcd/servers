@@ -3,6 +3,12 @@ variables:
   - name: baseUrl
     value: http://localhost:3000
     description: Base URL of the API server (protocol, hostname, port, and default base path)
+  - name: currencyId
+    value: ''
+    description: Active currency ID populated after Create Currency
+  - name: currencyCode
+    value: USD
+    description: Currency code used when creating a record with explicit currency
   - name: userId
     value: ''
     description: Active user ID populated after Create User

@@ -1,0 +1,36 @@
+info:
+  name: Create Record (Explicit Currency Code)
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: '{{baseUrl}}/record'
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "user_id": "{{userId}}",
+        "category_id": "{{categoryId}}",
+        "amount": 50.00,
+        "currency_code": "{{currencyCode}}"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("Status code is 201", function() {
+          expect(res.status).to.equal(201);
+        });
+        if (res.body && res.body.id) {
+          bru.setEnvVar("recordId", res.body.id);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
