@@ -13,7 +13,8 @@ http:
     type: json
     data: |-
       {
-        "name": "Alice"
+        "name": "Alice",
+        "default_currency_id": "{{currencyId}}"
       }
 
 runtime:

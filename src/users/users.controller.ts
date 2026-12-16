@@ -1,6 +1,6 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
-import { UsersService } from './users.service.js';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto.js';
+import { UsersService } from './users.service.js';
 
 @Controller()
 export class UsersController {
@@ -8,10 +8,7 @@ export class UsersController {
 
   @Post('user')
   create(@Body() createUserDto: CreateUserDto) {
-    if (!createUserDto?.name || typeof createUserDto.name !== 'string' || !createUserDto.name.trim()) {
-      throw new BadRequestException("Field 'name' must be a non-empty string");
-    }
-    return this.usersService.create({ name: createUserDto.name.trim() });
+    return this.usersService.create(createUserDto);
   }
 
   @Get('users')
@@ -20,12 +17,12 @@ export class UsersController {
   }
 
   @Get('user/:id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.usersService.findOne(id);
   }
 
   @Delete('user/:id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.usersService.remove(id);
   }
 }

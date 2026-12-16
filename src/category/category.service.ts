@@ -1,38 +1,38 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
-import { randomUUID } from 'crypto';
 import { Category } from './entities/category.entity.js';
+
 @Injectable()
 export class CategoryService {
-  private categories: Category[] = [];
+  constructor(
+    @InjectRepository(Category)
+    private readonly categoryRepository: Repository<Category>,
+  ) {}
 
-  create(createCategoryDto: CreateCategoryDto): Category {
-    const newCategory: Category = {
-      id: randomUUID(),
-      name: createCategoryDto.name,
-    };
-    this.categories.push(newCategory);
-    return newCategory;
+  async create(createCategoryDto: CreateCategoryDto): Promise<Category> {
+    const category = this.categoryRepository.create({
+      name: createCategoryDto.name.trim(),
+    });
+    return this.categoryRepository.save(category);
   }
 
-  findAll(): Category[] {
-    return this.categories;
+  async findAll(): Promise<Category[]> {
+    return this.categoryRepository.find();
   }
 
-  findOne(id: string): Category {
-    const category = this.categories.find((c) => c.id === id);
+  async findOne(id: string): Promise<Category> {
+    const category = await this.categoryRepository.findOne({ where: { id } });
     if (!category) {
       throw new NotFoundException(`Категорію з ID ${id} не знайдено`);
     }
     return category;
   }
 
-  remove(id: string): { deleted: boolean; id: string } {
-    const index = this.categories.findIndex((c) => c.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`Категорію з ID ${id} не знайдено`);
-    }
-    this.categories.splice(index, 1);
+  async remove(id: string): Promise<{ deleted: boolean; id: string }> {
+    const category = await this.findOne(id);
+    await this.categoryRepository.remove(category);
     return { deleted: true, id };
   }
 }

@@ -50,3 +50,9 @@ docker-compose up -d
 ```bash
 docker-compose down
 ```
+
+## Варіант:
+
+- V = (N % 3) + 1
+- N=9
+- V=1

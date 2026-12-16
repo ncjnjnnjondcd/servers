@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, Post, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { CreateRecordDto } from './dto/create-record.dto.js';
 import { RecordService } from './record.service.js';
 
@@ -8,7 +8,7 @@ export class RecordController {
 
   @Post()
   create(@Body() createRecordDto: CreateRecordDto) {
-    return this.recordService.create(createRecordDto ?? ({} as CreateRecordDto));
+    return this.recordService.create(createRecordDto);
   }
 
   @Get()
@@ -27,12 +27,12 @@ export class RecordController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.recordService.findOne(id);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.recordService.remove(id);
   }
 }

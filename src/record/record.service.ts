@@ -1,82 +1,69 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { randomUUID } from 'crypto';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import { CategoryService } from '../category/category.service.js';
+import { CurrencyService } from '../currency/currency.service.js';
 import { UsersService } from '../users/users.service.js';
 import { CreateRecordDto } from './dto/create-record.dto.js';
 import { RecordEntity } from './entities/record.entity.js';
 
 @Injectable()
 export class RecordService {
-  private records: RecordEntity[] = [];
-
   constructor(
+    @InjectRepository(RecordEntity)
+    private readonly recordRepository: Repository<RecordEntity>,
     private readonly usersService: UsersService,
     private readonly categoryService: CategoryService,
+    private readonly currencyService: CurrencyService,
   ) {}
 
-  create(createRecordDto: CreateRecordDto): RecordEntity {
-    const { user_id, category_id, amount, created_at } = createRecordDto;
+  async create(createRecordDto: CreateRecordDto): Promise<RecordEntity> {
+    const user = await this.usersService.findOne(createRecordDto.user_id);
+    await this.categoryService.findOne(createRecordDto.category_id);
 
-    if (!user_id || typeof user_id !== 'string' || !user_id.trim()) {
-      throw new BadRequestException("Field 'user_id' must be a non-empty string");
-    }
-    if (!category_id || typeof category_id !== 'string' || !category_id.trim()) {
-      throw new BadRequestException("Field 'category_id' must be a non-empty string");
-    }
-    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
-      throw new BadRequestException("Field 'amount' must be a positive number");
+    let currencyId: string | null = user.default_currency_id ?? null;
+    if (createRecordDto.currency_code) {
+      const currency = await this.currencyService.findByCode(createRecordDto.currency_code);
+      currencyId = currency.id;
     }
 
-    // Verify referenced user and category exist in memory
-    this.usersService.findOne(user_id);
-    this.categoryService.findOne(category_id);
+    const record = this.recordRepository.create({
+      user_id: createRecordDto.user_id,
+      category_id: createRecordDto.category_id,
+      currency_id: currencyId,
+      amount: createRecordDto.amount,
+      ...(createRecordDto.created_at ? { created_at: new Date(createRecordDto.created_at) } : {}),
+    });
 
-    let timestamp = new Date().toISOString();
-    if (created_at !== undefined) {
-      const parsed = Date.parse(created_at);
-      if (typeof created_at !== 'string' || Number.isNaN(parsed)) {
-        throw new BadRequestException("Field 'created_at' must be a valid ISO-8601 timestamp");
-      }
-      timestamp = new Date(parsed).toISOString();
-    }
-
-    const newRecord: RecordEntity = {
-      id: randomUUID(),
-      user_id,
-      category_id,
-      created_at: timestamp,
-      amount,
-    };
-    this.records.push(newRecord);
-    return newRecord;
+    return this.recordRepository.save(record);
   }
 
-  findByFilter(userId?: string, categoryId?: string): RecordEntity[] {
-    return this.records.filter((record) => {
-      if (userId && record.user_id !== userId) {
-        return false;
-      }
-      if (categoryId && record.category_id !== categoryId) {
-        return false;
-      }
-      return true;
+  async findByFilter(userId?: string, categoryId?: string): Promise<RecordEntity[]> {
+    const where: Partial<Pick<RecordEntity, 'user_id' | 'category_id'>> = {};
+    if (userId) {
+      where.user_id = userId;
+    }
+    if (categoryId) {
+      where.category_id = categoryId;
+    }
+
+    return this.recordRepository.find({
+      where,
+      order: { created_at: 'DESC' },
     });
   }
 
-  findOne(id: string): RecordEntity {
-    const record = this.records.find((r) => r.id === id);
+  async findOne(id: string): Promise<RecordEntity> {
+    const record = await this.recordRepository.findOne({ where: { id } });
     if (!record) {
       throw new NotFoundException(`Запис з ID ${id} не знайдено`);
     }
     return record;
   }
 
-  remove(id: string): { deleted: boolean; id: string } {
-    const index = this.records.findIndex((r) => r.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`Запис з ID ${id} не знайдено`);
-    }
-    this.records.splice(index, 1);
+  async remove(id: string): Promise<{ deleted: boolean; id: string }> {
+    const record = await this.findOne(id);
+    await this.recordRepository.remove(record);
     return { deleted: true, id };
   }
 }
