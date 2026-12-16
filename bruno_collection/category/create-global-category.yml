@@ -1,0 +1,32 @@
+info:
+  name: Create Global Category (Admin)
+  type: http
+  seq: 0
+
+http:
+  method: POST
+  url: "{{baseUrl}}/category/global"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Global Utilities"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("Status code is 201", function() {
+          expect(res.status).to.equal(201);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
