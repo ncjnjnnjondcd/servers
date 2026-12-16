@@ -1,29 +1,38 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+} from '@nestjs/common';
 import { UsersService } from './users.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 
-@Controller('users')
+@Controller()
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Post()
+  @Post('user')
   create(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
+    if (!createUserDto?.name || typeof createUserDto.name !== 'string' || !createUserDto.name.trim()) {
+      throw new BadRequestException("Field 'name' must be a non-empty string");
+    }
+    return this.usersService.create({ name: createUserDto.name.trim() });
   }
 
-  @Get()
+  @Get('users')
   findAll() {
     return this.usersService.findAll();
   }
 
-  @Get(':id')
+  @Get('user/:id')
   findOne(@Param('id') id: string) {
     return this.usersService.findOne(id);
   }
 
-  
-
-  @Delete(':id')
+  @Delete('user/:id')
   remove(@Param('id') id: string) {
     return this.usersService.remove(id);
   }
