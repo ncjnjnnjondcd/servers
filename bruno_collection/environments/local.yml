@@ -4,20 +4,20 @@ variables:
     value: http://localhost:3000
     description: Base URL of the API server (protocol, hostname, port, and default base path)
   - name: accessToken
-    value: ""
+    value: ''
     description: JWT Access Token populated after Login
   - name: currencyId
-    value: ""
+    value: ''
     description: Active currency ID populated after Create Currency
   - name: currencyCode
     value: USD
     description: Currency code used when creating a record with explicit currency
   - name: userId
-    value: ""
+    value: ''
     description: Active user ID populated after Register or Create User
   - name: categoryId
-    value: ""
+    value: ''
     description: Active category ID populated after Create Category
   - name: recordId
-    value: ""
+    value: ''
     description: Active record ID populated after Create Record
