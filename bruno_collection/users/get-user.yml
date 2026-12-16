@@ -5,7 +5,7 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/user/{{userId}}"
+  url: '{{baseUrl}}/user/{{userId}}'
   body:
     type: none
 

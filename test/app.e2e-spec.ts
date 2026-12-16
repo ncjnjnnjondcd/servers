@@ -28,18 +28,12 @@ describe('Expense Tracker API (e2e)', () => {
     const server = app.getHttpServer();
 
     // 1. Users
-    const user1Res = await request(server)
-      .post('/user')
-      .send({ name: 'Alice' })
-      .expect(201);
+    const user1Res = await request(server).post('/user').send({ name: 'Alice' }).expect(201);
     const user1 = user1Res.body;
     expect(user1).toMatchObject({ name: 'Alice' });
     expect(typeof user1.id).toBe('string');
 
-    const user2Res = await request(server)
-      .post('/user')
-      .send({ name: 'Bob' })
-      .expect(201);
+    const user2Res = await request(server).post('/user').send({ name: 'Bob' }).expect(201);
     const user2 = user2Res.body;
 
     const usersList = await request(server).get('/users').expect(200);
@@ -53,17 +47,11 @@ describe('Expense Tracker API (e2e)', () => {
       });
 
     // 2. Categories
-    const cat1Res = await request(server)
-      .post('/category')
-      .send({ name: 'Food' })
-      .expect(201);
+    const cat1Res = await request(server).post('/category').send({ name: 'Food' }).expect(201);
     const cat1 = cat1Res.body;
     expect(cat1).toMatchObject({ name: 'Food' });
 
-    const cat2Res = await request(server)
-      .post('/category')
-      .send({ name: 'Transport' })
-      .expect(201);
+    const cat2Res = await request(server).post('/category').send({ name: 'Transport' }).expect(201);
     const cat2 = cat2Res.body;
 
     const catsList = await request(server).get('/category').expect(200);
@@ -83,15 +71,9 @@ describe('Expense Tracker API (e2e)', () => {
     expect(typeof rec1.id).toBe('string');
     expect(Number.isNaN(Date.parse(rec1.created_at))).toBe(false);
 
-    await request(server)
-      .post('/record')
-      .send({ user_id: user1.id, category_id: cat2.id, amount: 45 })
-      .expect(201);
+    await request(server).post('/record').send({ user_id: user1.id, category_id: cat2.id, amount: 45 }).expect(201);
 
-    await request(server)
-      .post('/record')
-      .send({ user_id: user2.id, category_id: cat1.id, amount: 80 })
-      .expect(201);
+    await request(server).post('/record').send({ user_id: user2.id, category_id: cat1.id, amount: 80 }).expect(201);
 
     // Get record by id
     await request(server)
@@ -102,31 +84,21 @@ describe('Expense Tracker API (e2e)', () => {
       });
 
     // 4. GET /record without query params -> 400 with exact payload
-    await request(server)
-      .get('/record')
-      .expect(400)
-      .expect({
-        error: 'invalid_request',
-        message:
-          "At least one query parameter ('user_id' or 'category_id') is required for filtration",
-      });
+    await request(server).get('/record').expect(400).expect({
+      error: 'invalid_request',
+      message: "At least one query parameter ('user_id' or 'category_id') is required for filtration",
+    });
 
     // Filter by user_id
-    const byUser = await request(server)
-      .get(`/record?user_id=${user1.id}`)
-      .expect(200);
+    const byUser = await request(server).get(`/record?user_id=${user1.id}`).expect(200);
     expect(byUser.body).toHaveLength(2);
 
     // Filter by category_id
-    const byCat = await request(server)
-      .get(`/record?category_id=${cat1.id}`)
-      .expect(200);
+    const byCat = await request(server).get(`/record?category_id=${cat1.id}`).expect(200);
     expect(byCat.body).toHaveLength(2);
 
     // Filter by both user_id and category_id
-    const byBoth = await request(server)
-      .get(`/record?user_id=${user1.id}&category_id=${cat1.id}`)
-      .expect(200);
+    const byBoth = await request(server).get(`/record?user_id=${user1.id}&category_id=${cat1.id}`).expect(200);
     expect(byBoth.body).toHaveLength(1);
     expect(byBoth.body[0].id).toBe(rec1.id);
 

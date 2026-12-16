@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 import { randomUUID } from 'crypto';
-import {Category} from './entities/category.entity.js'
+import { Category } from './entities/category.entity.js';
 @Injectable()
 export class CategoryService {
   private categories: Category[] = [];

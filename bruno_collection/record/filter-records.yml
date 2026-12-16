@@ -5,13 +5,13 @@ info:
 
 http:
   method: GET
-  url: "{{baseUrl}}/record?user_id={{userId}}&category_id={{categoryId}}"
+  url: '{{baseUrl}}/record?user_id={{userId}}&category_id={{categoryId}}'
   params:
     - name: user_id
-      value: "{{userId}}"
+      value: '{{userId}}'
       type: query
     - name: category_id
-      value: "{{categoryId}}"
+      value: '{{categoryId}}'
       type: query
   body:
     type: none
