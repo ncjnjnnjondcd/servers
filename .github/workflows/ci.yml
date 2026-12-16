@@ -30,6 +30,12 @@ jobs:
       - name: Check code formatting
         run: npx prettier --check .
 
+      - name: Build project
+        run: npm run build
+
+      - name: Run unit and security tests
+        run: npm test
+
   docker-build:
     name: Docker Build Check
     needs: lint-and-format
