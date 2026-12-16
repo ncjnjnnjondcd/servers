@@ -1,0 +1,23 @@
+info:
+  name: Delete Record
+  type: http
+  seq: 5
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/record/{{recordId}}"
+  body:
+    type: none
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("Status code is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true

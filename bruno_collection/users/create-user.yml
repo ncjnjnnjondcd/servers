@@ -1,0 +1,33 @@
+info:
+  name: Create User
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseUrl}}/user"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Alice"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("Status code is 201", function() {
+          expect(res.status).to.equal(201);
+        });
+        if (res.body && res.body.id) {
+          bru.setEnvVar("userId", res.body.id);
+        }
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true

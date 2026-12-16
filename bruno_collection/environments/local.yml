@@ -1,0 +1,14 @@
+name: local
+variables:
+  - name: baseUrl
+    value: http://localhost:3000
+    description: Base URL of the API server (protocol, hostname, port, and default base path)
+  - name: userId
+    value: ""
+    description: Active user ID populated after Create User
+  - name: categoryId
+    value: ""
+    description: Active category ID populated after Create Category
+  - name: recordId
+    value: ""
+    description: Active record ID populated after Create Record
