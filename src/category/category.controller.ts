@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { CategoryService } from './category.service.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
 
@@ -8,10 +8,7 @@ export class CategoryController {
 
   @Post()
   create(@Body() createCategoryDto: CreateCategoryDto) {
-    if (!createCategoryDto?.name || typeof createCategoryDto.name !== 'string' || !createCategoryDto.name.trim()) {
-      throw new BadRequestException("Field 'name' must be a non-empty string");
-    }
-    return this.categoryService.create({ name: createCategoryDto.name.trim() });
+    return this.categoryService.create(createCategoryDto);
   }
 
   @Get()
@@ -20,12 +17,12 @@ export class CategoryController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.categoryService.findOne(id);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.categoryService.remove(id);
   }
 }

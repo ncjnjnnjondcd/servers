@@ -1,39 +1,47 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { CurrencyService } from '../currency/currency.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
-import { randomUUID } from 'crypto';
 import { User } from './entities/user.entity.js';
 
 @Injectable()
 export class UsersService {
-  private users: User[] = [];
-  create(createUserDto: CreateUserDto): User {
-    const newUser: User = {
-      id: randomUUID(),
-      name: createUserDto.name,
-    };
-    this.users.push(newUser);
+  constructor(
+    @InjectRepository(User)
+    private readonly usersRepository: Repository<User>,
+    private readonly currencyService: CurrencyService,
+  ) {}
 
-    return newUser;
+  async create(createUserDto: CreateUserDto): Promise<User> {
+    let defaultCurrencyId: string | null = null;
+    if (createUserDto.default_currency_id) {
+      await this.currencyService.findOne(createUserDto.default_currency_id);
+      defaultCurrencyId = createUserDto.default_currency_id;
+    }
+
+    const user = this.usersRepository.create({
+      name: createUserDto.name.trim(),
+      default_currency_id: defaultCurrencyId,
+    });
+    return this.usersRepository.save(user);
   }
 
-  findAll(): User[] {
-    return this.users;
+  async findAll(): Promise<User[]> {
+    return this.usersRepository.find();
   }
 
-  findOne(id: string) {
-    const user = this.users.find((u) => u.id === id);
+  async findOne(id: string): Promise<User> {
+    const user = await this.usersRepository.findOne({ where: { id } });
     if (!user) {
       throw new NotFoundException(`Користувача з ID ${id} не знайдено`);
     }
     return user;
   }
 
-  remove(id: string): { deleted: boolean; id: string } {
-    const index = this.users.findIndex((u) => u.id === id);
-    if (index === -1) {
-      throw new NotFoundException(`Користувача з ID ${id} не знайдено`);
-    }
-    this.users.splice(index, 1);
+  async remove(id: string): Promise<{ deleted: boolean; id: string }> {
+    const user = await this.findOne(id);
+    await this.usersRepository.remove(user);
     return { deleted: true, id };
   }
 }
