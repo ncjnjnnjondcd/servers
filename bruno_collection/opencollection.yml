@@ -1,0 +1,10 @@
+opencollection: 1.0.0
+info:
+  name: Expense Tracker API
+  summary: In-Memory RESTful API for tracking users, categories, and expense records.
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git
