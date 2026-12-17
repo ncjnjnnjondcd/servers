@@ -1,0 +1,56 @@
+info:
+  name: Batch Create Records (JSON-RPC)
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: '{{baseUrl}}/rpc'
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "jsonrpc": "2.0",
+          "method": "create_record",
+          "params": {
+            "user_id": "{{userId}}",
+            "category_id": "{{categoryId}}",
+            "amount": 100.0
+          },
+          "id": 1
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "create_record",
+          "params": {
+            "user_id": "{{userId}}",
+            "category_id": "{{categoryId}}",
+            "amount": 45.5
+          },
+          "id": 2
+        }
+      ]
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("Status code is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("Batch returns 2 created results", function() {
+          expect(res.body).to.be.an("array").with.lengthOf(2);
+          expect(res.body[0].result.status).to.equal("created");
+          expect(res.body[1].result.status).to.equal("created");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true

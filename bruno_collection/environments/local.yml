@@ -2,7 +2,13 @@ name: local
 variables:
   - name: baseUrl
     value: http://localhost:3000
-    description: Base URL of the API server (protocol, hostname, port, and default base path)
+    description: Base URL of Expense Service (REST & JSON-RPC)
+  - name: userServiceUrl
+    value: http://localhost:3001
+    description: Base URL of User Service (Auth & Users REST)
+  - name: grpcUrl
+    value: localhost:50051
+    description: gRPC endpoint of User Service
   - name: accessToken
     value: ''
     description: JWT Access Token populated after Login
