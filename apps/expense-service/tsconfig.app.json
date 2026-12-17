@@ -4,6 +4,6 @@
     "declaration": false,
     "outDir": "../../dist/apps/expense-service"
   },
-  "include": ["src/**/*", "../../proto/**/*"],
+  "include": ["src/**/*", "../../proto/**/*", "../../libs/**/*"],
   "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
 }

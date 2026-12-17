@@ -8,6 +8,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { type ClientGrpc } from '@nestjs/microservices';
+import { context, propagation } from '@opentelemetry/api';
 import { firstValueFrom } from 'rxjs';
 import {
   AUTH_SERVICE_NAME,
@@ -34,6 +35,11 @@ export class UserGrpcClient implements OnModuleInit {
       const value = accessToken.startsWith('Bearer ') ? accessToken : `Bearer ${accessToken}`;
       metadata.set('authorization', value);
     }
+    propagation.inject(context.active(), metadata, {
+      set: (carrier, key, value) => {
+        carrier.set(key, value);
+      },
+    });
     return metadata;
   }
 
