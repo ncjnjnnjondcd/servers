@@ -5,7 +5,7 @@ info:
 
 http:
   method: POST
-  url: '{{baseUrl}}/user'
+  url: '{{userServiceUrl}}/user'
   headers:
     - name: Content-Type
       value: application/json

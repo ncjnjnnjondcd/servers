@@ -1,0 +1,53 @@
+info:
+  name: Batch Mixed Operations & Error Handling (JSON-RPC)
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: '{{baseUrl}}/rpc'
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Authorization
+      value: Bearer {{accessToken}}
+  body:
+    type: json
+    data: |-
+      [
+        {
+          "jsonrpc": "2.0",
+          "method": "get_categories",
+          "params": {},
+          "id": 1
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "filter_records",
+          "params": {
+            "user_id": "{{userId}}"
+          },
+          "id": 2
+        },
+        {
+          "jsonrpc": "2.0",
+          "method": "unknown_method",
+          "id": 3
+        }
+      ]
+
+runtime:
+  scripts:
+    - type: tests
+      code: |
+        test("Status code is 200", function() {
+          expect(res.status).to.equal(200);
+        });
+        test("Third item returns -32601 Method not found", function() {
+          expect(res.body[2].error.code).to.equal(-32601);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true

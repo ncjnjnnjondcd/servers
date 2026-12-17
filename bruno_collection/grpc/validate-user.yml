@@ -1,0 +1,21 @@
+info:
+  name: ValidateUser (gRPC with Metadata Auth)
+  type: grpc
+  seq: 2
+
+grpc:
+  url: '{{grpcUrl}}'
+  method: /auth.AuthService/ValidateUser
+  methodType: unary
+  protoPath: ../proto/auth.proto
+  metadata:
+    - name: authorization
+      value: Bearer {{accessToken}}
+  message: |-
+    {
+      "user_id": "{{userId}}"
+    }
+
+settings:
+  encodeUrl: true
+  timeout: 0
