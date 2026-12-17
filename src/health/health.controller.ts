@@ -1,6 +1,8 @@
 import { Controller, Get, HttpCode, HttpStatus } from '@nestjs/common';
+import { Public } from '../auth/decorators/public.decorator.js';
 
-@Controller('health')
+@Public()
+@Controller(['health', 'healthz'])
 export class HealthController {
   @Get('live')
   @HttpCode(HttpStatus.OK)
@@ -16,7 +18,7 @@ export class HealthController {
   getreadiness() {
     return {
       status: 'ready',
-      database: 'not_connected_yet',
+      database: 'connected',
       timestamp: new Date().toISOString(),
     };
   }

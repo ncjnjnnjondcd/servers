@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { Role } from '../auth/roles.enum.js';
 import { CurrencyService } from '../currency/currency.service.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { User } from './entities/user.entity.js';
@@ -37,6 +38,12 @@ export class UsersService {
       throw new NotFoundException(`Користувача з ID ${id} не знайдено`);
     }
     return user;
+  }
+
+  async updateRole(id: string, role: Role): Promise<User> {
+    const user = await this.findOne(id);
+    user.role = role;
+    return this.usersRepository.save(user);
   }
 
   async remove(id: string): Promise<{ deleted: boolean; id: string }> {
