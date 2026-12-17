@@ -1,8 +1,32 @@
 {
   "$schema": "https://json.schemastore.org/nest-cli",
   "collection": "@nestjs/schematics",
-  "sourceRoot": "src",
+  "monorepo": true,
+  "root": "apps/expense-service",
+  "sourceRoot": "apps/expense-service/src",
   "compilerOptions": {
-    "deleteOutDir": true
+    "webpack": false,
+    "deleteOutDir": true,
+    "tsConfigPath": "apps/expense-service/tsconfig.app.json"
+  },
+  "projects": {
+    "user-service": {
+      "type": "application",
+      "root": "apps/user-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/user-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/user-service/tsconfig.app.json"
+      }
+    },
+    "expense-service": {
+      "type": "application",
+      "root": "apps/expense-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/expense-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/expense-service/tsconfig.app.json"
+      }
+    }
   }
 }
