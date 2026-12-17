@@ -1,40 +1,88 @@
 services:
-  db:
+  user_db:
     image: postgres:16-alpine
-    container_name: nest_postgres
+    container_name: user_postgres
     restart: unless-stopped
     ports:
-      - '${DB_PORT:-5432}:5432'
+      - '${USER_DB_PORT:-5433}:5432'
     environment:
-      POSTGRES_USER: ${DB_USER:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
-      POSTGRES_DB: ${DB_NAME:-expense_tracker}
+      POSTGRES_USER: ${USER_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${USER_DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${USER_DB_NAME:-user_db}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_user_data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-expense_tracker}']
+      test: ['CMD-SHELL', 'pg_isready -U ${USER_DB_USER:-postgres} -d ${USER_DB_NAME:-user_db}']
       interval: 5s
       timeout: 5s
       retries: 5
 
-  web:
-    build: .
-    container_name: nest_conteiner
+  expense_db:
+    image: postgres:16-alpine
+    container_name: expense_postgres
+    restart: unless-stopped
+    ports:
+      - '${EXPENSE_DB_PORT:-5432}:5432'
+    environment:
+      POSTGRES_USER: ${EXPENSE_DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${EXPENSE_DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${EXPENSE_DB_NAME:-expense_db}
+    volumes:
+      - postgres_expense_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${EXPENSE_DB_USER:-postgres} -d ${EXPENSE_DB_NAME:-expense_db}']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  user-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: user-service
+    container_name: user_service_container
     depends_on:
-      db:
+      user_db:
         condition: service_healthy
     ports:
-      - '${PORT:-3000}:3000'
+      - '${USER_SERVICE_PORT:-3001}:3001'
+      - '${GRPC_PORT:-50051}:50051'
     environment:
       NODE_ENV: production
-      PORT: ${PORT:-3000}
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_USER: ${DB_USER:-postgres}
-      DB_PASSWORD: ${DB_PASSWORD:-postgres}
-      DB_NAME: ${DB_NAME:-expense_tracker}
+      USER_SERVICE_PORT: 3001
+      GRPC_PORT: 50051
+      USER_DB_HOST: user_db
+      USER_DB_PORT: 5432
+      USER_DB_USER: ${USER_DB_USER:-postgres}
+      USER_DB_PASSWORD: ${USER_DB_PASSWORD:-postgres}
+      USER_DB_NAME: ${USER_DB_NAME:-user_db}
       JWT_SECRET: ${JWT_SECRET:-dev_jwt_secret_change_in_production}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
 
+  expense-service:
+    build:
+      context: .
+      args:
+        SERVICE_NAME: expense-service
+    container_name: expense_service_container
+    depends_on:
+      expense_db:
+        condition: service_healthy
+      user-service:
+        condition: service_started
+    ports:
+      - '${EXPENSE_SERVICE_PORT:-3000}:3000'
+    environment:
+      NODE_ENV: production
+      EXPENSE_SERVICE_PORT: 3000
+      EXPENSE_DB_HOST: expense_db
+      EXPENSE_DB_PORT: 5432
+      EXPENSE_DB_USER: ${EXPENSE_DB_USER:-postgres}
+      EXPENSE_DB_PASSWORD: ${EXPENSE_DB_PASSWORD:-postgres}
+      EXPENSE_DB_NAME: ${EXPENSE_DB_NAME:-expense_db}
+      USER_SERVICE_GRPC_URL: user-service:50051
+      JWT_SECRET: ${JWT_SECRET:-dev_jwt_secret_change_in_production}
+
 volumes:
-  postgres_data:
+  postgres_user_data:
+  postgres_expense_data:
