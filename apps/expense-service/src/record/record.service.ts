@@ -1,5 +1,6 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { metrics } from '@opentelemetry/api';
 import { Repository } from 'typeorm';
 import { CategoryService } from '../category/category.service.js';
 import { CurrencyService } from '../currency/currency.service.js';
@@ -9,6 +10,15 @@ import { RecordEntity } from './entities/record.entity.js';
 
 @Injectable()
 export class RecordService {
+  private readonly logger = new Logger(RecordService.name);
+  private readonly meter = metrics.getMeter('expense-service');
+  private readonly expensesCreatedCounter = this.meter.createCounter('expenses_created_total', {
+    description: 'Total number of created expense records',
+  });
+  private readonly expenseAmountHistogram = this.meter.createHistogram('expense_amount_histogram', {
+    description: 'Distribution of created expense amounts',
+  });
+
   constructor(
     @InjectRepository(RecordEntity)
     private readonly recordRepository: Repository<RecordEntity>,
@@ -35,7 +45,15 @@ export class RecordService {
       ...(createRecordDto.created_at ? { created_at: new Date(createRecordDto.created_at) } : {}),
     });
 
-    return this.recordRepository.save(record);
+    const saved = await this.recordRepository.save(record);
+    this.expensesCreatedCounter.add(1, {
+      currency_code: createRecordDto.currency_code ?? 'default',
+    });
+    this.expenseAmountHistogram.record(createRecordDto.amount, {
+      currency_code: createRecordDto.currency_code ?? 'default',
+    });
+    this.logger.log(`Expense record created: ${saved.id} (amount=${saved.amount})`);
+    return saved;
   }
 
   async findByFilter(userId?: string, categoryId?: string): Promise<RecordEntity[]> {
