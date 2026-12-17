@@ -1,6 +1,7 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
+import { metrics } from '@opentelemetry/api';
 import * as argon2 from 'argon2';
 import { Repository } from 'typeorm';
 import { User } from '../users/entities/user.entity.js';
@@ -11,6 +12,15 @@ import { Role } from './roles.enum.js';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+  private readonly meter = metrics.getMeter('user-service');
+  private readonly registrationsCounter = this.meter.createCounter('auth_registrations_total', {
+    description: 'Total number of user registrations',
+  });
+  private readonly loginsCounter = this.meter.createCounter('auth_logins_total', {
+    description: 'Total number of login attempts',
+  });
+
   constructor(
     @InjectRepository(User)
     private readonly usersRepository: Repository<User>,
@@ -36,6 +46,8 @@ export class AuthService {
     });
 
     const saved = await this.usersRepository.save(user);
+    this.registrationsCounter.add(1);
+    this.logger.log(`User registered: ${saved.id}`);
     return {
       id: saved.id,
       name: saved.name,
@@ -53,13 +65,18 @@ export class AuthService {
       .getOne();
 
     if (!user || !user.password_hash) {
+      this.loginsCounter.add(1, { status: 'failure' });
       throw new UnauthorizedException('Invalid credentials');
     }
 
     const isPasswordValid = await argon2.verify(user.password_hash, loginDto.password);
     if (!isPasswordValid) {
+      this.loginsCounter.add(1, { status: 'failure' });
       throw new UnauthorizedException('Invalid credentials');
     }
+
+    this.loginsCounter.add(1, { status: 'success' });
+    this.logger.log(`User logged in: ${user.id}`);
 
     const payload: JwtPayload = {
       sub: user.id,
