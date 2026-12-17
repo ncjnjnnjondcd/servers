@@ -27,12 +27,12 @@
 docker compose up --build
 ```
 
-| Сервіс            | Порт / URL                                  | Призначення                            |
-| `expense-service` | `http://localhost:3000`                     | REST API та JSON-RPC 2.0 (`POST /rpc`) |
-| `user-service`    | `http://localhost:3001` / `localhost:50051` | Auth, Users REST та gRPC Server        |
-| `jaeger`          | `http://localhost:16686`                    | Jaeger UI (трасування Spans)           |
-| `prometheus`      | `http://localhost:9090`                     | Збір та запити метрик                  |
-| `grafana`         | `http://localhost:3002`                     | Дашборди спостережуваності             |
+| Сервіс | Порт / URL | Призначення |
+| `expense-service` | `http://localhost:3000` | REST API та JSON-RPC 2.0 (`POST /rpc`) |
+| `user-service` | `http://localhost:3001` / `localhost:50051` | Auth, Users REST та gRPC Server |
+| `jaeger` | `http://localhost:16686` | Jaeger UI (трасування Spans) |
+| `prometheus` | `http://localhost:9090` | Збір та запити метрик |
+| `grafana` | `http://localhost:3002` | Дашборди спостережуваності |
 
 ## Локальні команди
 
